@@ -1748,3 +1748,13 @@ html[data-theme="dark"] .thematic-map-zoom button {
   color: #e0eaf0;
   border-color: #405362;
 }
+
+
+/* Thematic map drag-to-pan cursors */
+.thematic-map-viewport { cursor: grab; touch-action: none; user-select: none; }
+.thematic-map-viewport.is-dragging { cursor: grabbing; }
+.thematic-map-viewport img { pointer-events: none; user-select: none; -webkit-user-drag: none; }
+
+
+.thematic-map-viewport { justify-content: safe center; }
+.thematic-map-viewport img { flex: 0 0 auto; }

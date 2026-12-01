@@ -439,6 +439,8 @@ document.querySelector("#thematic-zoom-reset").addEventListener("click", () => {
 });
 
 // ==========================================
+const thematicMapViewport = thematicMapImage.parentElement; let thematicPanActive = false; let thematicPanX = 0; let thematicPanY = 0; let thematicScrollX = 0; let thematicScrollY = 0; thematicMapViewport.addEventListener("pointerdown", event => { if (event.button !== 0) return; thematicPanActive = true; thematicPanX = event.clientX; thematicPanY = event.clientY; thematicScrollX = thematicMapViewport.scrollLeft; thematicScrollY = thematicMapViewport.scrollTop; thematicMapViewport.classList.add("is-dragging"); thematicMapViewport.setPointerCapture(event.pointerId); event.preventDefault(); }); thematicMapViewport.addEventListener("pointermove", event => { if (!thematicPanActive) return; thematicMapViewport.scrollLeft = thematicScrollX - (event.clientX - thematicPanX); thematicMapViewport.scrollTop = thematicScrollY - (event.clientY - thematicPanY); }); const stopThematicPan = () => { thematicPanActive = false; thematicMapViewport.classList.remove("is-dragging"); }; thematicMapViewport.addEventListener("pointerup", stopThematicPan); thematicMapViewport.addEventListener("pointercancel", stopThematicPan); thematicMapViewport.addEventListener("lostpointercapture", stopThematicPan);
+
 // 3. CREATE LAYER GROUPS
 // ==========================================
 
