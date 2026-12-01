@@ -1611,3 +1611,140 @@ html[data-theme="dark"] .topbar-fold {
     justify-content: space-between;
   }
 }
+
+/* THEMATIC MAP VIEWER STYLES */
+
+.map-view-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+.map-view-btn {
+  border: 1px solid #dce5eb;
+  background: #ffffff;
+  color: #29485e;
+  padding: 8px 11px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.map-view-btn.is-active {
+  background: #123d57;
+  border-color: #123d57;
+  color: #ffffff;
+}
+
+.map-view-btn:hover:not(.is-active) {
+  border-color: #159e99;
+  background: #e5f5f3;
+}
+
+.thematic-map-viewer {
+  flex: 1;
+  min-height: 480px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #dbe4eb;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px #19384f0d;
+}
+
+.thematic-map-viewer[hidden],
+#map[hidden],
+.map-actions[hidden],
+.map-footer[hidden] {
+  display: none !important;
+}
+
+.thematic-map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #f7fafc;
+  border-bottom: 1px solid #e3eaf0;
+  color: #29485e;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.thematic-map-zoom {
+  display: flex;
+  gap: 5px;
+}
+
+.thematic-map-zoom button {
+  min-width: 32px;
+  height: 30px;
+  border: 1px solid #dce5eb;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #29485e;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.thematic-map-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  background: #ffffff;
+}
+
+.thematic-map-viewport img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 700px) {
+  .map-view-switcher {
+    gap: 5px;
+  }
+
+  .map-view-btn {
+    flex: 1 1 auto;
+    padding: 8px 6px;
+  }
+
+  .thematic-map-viewer {
+    min-height: 480px;
+  }
+}
+
+html[data-theme="dark"] .map-view-btn {
+  background: #1c2c38;
+  color: #dce8ef;
+  border-color: #405362;
+}
+
+html[data-theme="dark"] .map-view-btn.is-active {
+  background: #176b70;
+  border-color: #176b70;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .thematic-map-toolbar {
+  background: #1c2c38;
+  color: #e0eaf0;
+  border-color: #405362;
+}
+
+html[data-theme="dark"] .thematic-map-zoom button {
+  background: #263b49;
+  color: #e0eaf0;
+  border-color: #405362;
+}

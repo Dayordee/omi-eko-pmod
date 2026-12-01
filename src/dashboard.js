@@ -220,7 +220,29 @@ app.innerHTML = `
         </div>
       </div>
 
+      <div class="map-view-switcher" role="group" aria-label="Select map view">
+        <button type="button" class="map-view-btn is-active" data-map-view="interactive" aria-pressed="true">Interactive Map</button>
+        <button type="button" class="map-view-btn" data-map-view="routes" aria-pressed="false">Routes</button>
+        <button type="button" class="map-view-btn" data-map-view="no_legend" aria-pressed="false">Map (No Legend)</button>
+        <button type="button" class="map-view-btn" data-map-view="terminals" aria-pressed="false">Terminals</button>
+        <button type="button" class="map-view-btn" data-map-view="index" aria-pressed="false">Sustainability Index</button>
+      </div>
+
       <div id="map"></div>
+
+      <div id="thematic-map-viewer" class="thematic-map-viewer" hidden>
+        <div class="thematic-map-toolbar">
+          <span id="thematic-map-label">Routes</span>
+          <div class="thematic-map-zoom">
+            <button type="button" id="thematic-zoom-out" aria-label="Zoom out">-</button>
+            <button type="button" id="thematic-zoom-reset">Fit</button>
+            <button type="button" id="thematic-zoom-in" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+        <div class="thematic-map-viewport">
+          <img id="thematic-map-image" src="/images/thematic/routes.webp" alt="Routes map">
+        </div>
+      </div>
 
       <div class="map-footer">
         <span>
@@ -313,6 +335,108 @@ function setBasemap(theme) {
 setBasemap(currentTheme);
 
 let initialMapBounds = null;
+
+// ==========================================
+// THEMATIC MAP VIEW SWITCHER
+// ==========================================
+
+const mapViewButtons = document.querySelectorAll("[data-map-view]");
+const thematicMapViewer = document.querySelector("#thematic-map-viewer");
+const thematicMapImage = document.querySelector("#thematic-map-image");
+const thematicMapLabel = document.querySelector("#thematic-map-label");
+const mapElement = document.querySelector("#map");
+const mapActions = document.querySelector(".map-actions");
+const mapFooter = document.querySelector(".map-footer");
+
+const thematicMapViews = {
+  routes: {
+    src: "/images/thematic/routes.webp",
+    label: "Ferry Routes",
+    alt: "Ferry routes map"
+  },
+  no_legend: {
+    src: "/images/thematic/no_legend.webp",
+    label: "Map Without Legend",
+    alt: "Transport network map without legend"
+  },
+  terminals: {
+    src: "/images/thematic/terminals.webp",
+    label: "Ferry Terminals",
+    alt: "Ferry terminals map"
+  },
+  index: {
+    src: "/images/thematic/index.webp",
+    label: "Sustainability Index",
+    alt: "Terminal sustainability index map"
+  }
+};
+
+let thematicZoom = 1;
+
+function applyThematicZoom() {
+  const viewport = thematicMapImage.parentElement;
+  const naturalWidth = thematicMapImage.naturalWidth;
+  const naturalHeight = thematicMapImage.naturalHeight;
+  if (!naturalWidth || !naturalHeight || !viewport.clientWidth || !viewport.clientHeight) return;
+  const fitScale = Math.min(viewport.clientWidth / naturalWidth, viewport.clientHeight / naturalHeight);
+  thematicMapImage.style.width = (naturalWidth * fitScale * thematicZoom) + 'px';
+}
+
+thematicMapImage.addEventListener('load', () => {
+  thematicZoom = 1;
+  applyThematicZoom();
+});
+
+function setMapView(view) {
+  const interactive = view === "interactive";
+
+  if (!interactive && !thematicMapViews[view]) return;
+
+  mapElement.hidden = !interactive;
+  thematicMapViewer.hidden = interactive;
+  mapActions.hidden = !interactive;
+  mapFooter.hidden = !interactive;
+
+  mapViewButtons.forEach(button => {
+    const active = button.dataset.mapView === view;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+
+  if (!interactive) {
+    const config = thematicMapViews[view];
+
+    thematicMapImage.src = config.src;
+    thematicMapImage.alt = config.alt;
+    thematicMapLabel.textContent = config.label;
+
+    thematicZoom = 1;
+    applyThematicZoom();
+  } else {
+    requestAnimationFrame(() => map.invalidateSize({ animate: false }));
+  }
+}
+
+mapViewButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    setMapView(button.dataset.mapView);
+  });
+});
+
+document.querySelector("#thematic-zoom-in").addEventListener("click", () => {
+  thematicZoom = Math.min(4, thematicZoom + 0.25);
+  applyThematicZoom();
+});
+
+document.querySelector("#thematic-zoom-out").addEventListener("click", () => {
+  thematicZoom = Math.max(0.5, thematicZoom - 0.25);
+  applyThematicZoom();
+});
+
+document.querySelector("#thematic-zoom-reset").addEventListener("click", () => {
+  thematicZoom = 1;
+  applyThematicZoom();
+});
 
 // ==========================================
 // 3. CREATE LAYER GROUPS
@@ -1732,3 +1856,4 @@ async function initialiseApplication() {
 }
 
 initialiseApplication();
+
